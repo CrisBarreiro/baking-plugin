@@ -1,4 +1,4 @@
-const CACHE = "recipe-site-v2";
+const CACHE = "recipe-site-v3";
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -36,13 +36,15 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Network first for everything, so a replaced photo or stylesheet shows straight away;
+  // the cached copy is only used when the site can't be reached.
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+    fetch(request).then((response) => {
       if (response.ok && new URL(response.url).origin === self.location.origin) {
         const copy = response.clone();
         caches.open(CACHE).then((cache) => cache.put(request, copy));
       }
       return response;
-    })),
+    }).catch(() => caches.match(request).then((cached) => cached || Response.error())),
   );
 });
