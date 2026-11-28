@@ -29,10 +29,18 @@ Follow the shared rules in `../_shared/recipe-rules.md` (or `recipe-rules.md` ne
 
 Example (`examples/espresso-brownies.html`): rows are butter, sugar, vanilla, espresso, eggs, flour, cocoa, baking soda, salt. Melt spans row 1, Mix rows 1-4, Mix rows 1-5, Fold in and Bake rows 1-9. Gaps: `rowspan="3"` under Melt, `colspan="2"` beside eggs, `colspan="3" rowspan="4"` beside the dry ingredients.
 
+## Parts
+
+When the shared rules split the recipe into parts, each part is an `<h2 class="part">` (`1 · Dough`) and its own `.wrap` and table, with its own staircase, `<col>` widths and `--print-zoom`. Set each table's width inline to the sum of its `<col>`s (`<table style="width:820px">`).
+
+- **Carry-over row.** Every part after the first opens with a row for what it starts from, in place of an ingredient: `<td class="ing"><span class="ref">The dough</span></td>`, with a `.tip` for anything else it brings ("And the butter kept back."). Its steps span it like any ingredient row, so the staircase still answers "what is in the bowl now?". A part made in a separate bowl and only joined at the end (a frosting) puts the carry-over row last, where it is combined.
+- A part with nothing but its carry-over (shaping and baking) is one row with its steps side by side.
+- Make-ahead notes name steps by their label ("carry on from Grease and turn out"), since steps aren't numbered.
+
 ## Content rules
 
 - **Labels only when enough.** If a step's label says it all, the cell is just the label.
-- **Around the table**: above it, the `h1`, a `<p class="src">` link to the original when the source is a URL, a `.meta` list (serves, prep, cook, bake; only those given), an optional `.photos` grid, then the `.hint`. Below it, `<p class="store"><b>Storage</b> ...</p>` and a `.twist` box for variations.
+- **Around the table**: above it, the `h1`, a `<p class="src">` link to the original when the source is a URL, a `.meta` list (serves, prep, cook, bake; only those given), an optional `.photos` grid, the `.hint` (add "Each part has its own table." when there are parts), then the top note when the shared rules call for one, `<p class="store lead"><b>Alternative name</b> …</p>`. Below it, `<p class="store"><b>Storage</b> ...</p>` and a `.twist` box for variations.
 
 ## Output
 
@@ -80,6 +88,9 @@ td.gap{border:0;background:var(--bg);padding:0}
 .store,.twist{margin:16px 0 0;padding:10px 12px;background:var(--accent-bg);font-size:14px}
 .store b,.twist b{font-family:var(--display);font-weight:600}
 .twist p{margin:0}.twist p+p{margin-top:6px}
+.store.lead{margin:0 0 16px}
+h2.part{font-family:var(--display);font-weight:600;font-size:18px;color:var(--accent);margin:26px 0 8px;letter-spacing:-0.005em}
+.ref{font-style:italic;color:var(--muted)}
 /* print: landscape A4, light, whole grid on the sheet (set --print-zoom on .wrap, see SKILL.md) */
 @page{size:A4 landscape;margin:0}
 @media print{
@@ -96,6 +107,8 @@ td.gap{border:0;background:var(--bg);padding:0}
   td{padding:6px 8px}
   tr,.store,.twist{break-inside:avoid}
   .store,.twist{margin-top:8px;padding:6px 10px;font-size:12px}
+  .store.lead{margin:0 0 8px}
+  h2.part{font-size:15px;margin:10px 0 4px;break-after:avoid-page}
   a{color:inherit;text-decoration:none}
 }
 </style>
@@ -126,10 +139,12 @@ td.gap{border:0;background:var(--bg);padding:0}
 </tbody>
 </table>
 </div>
+<!-- with parts: an <h2 class="part">1 · Dough</h2> before each .wrap, one table per part;
+     every part after the first opens with <td class="ing"><span class="ref">The dough</span></td> -->
 <p class="store"><b>Storage</b> Storage note.</p>
 </main>
 ```
 
 ## Grid check
 
-Parse the first `<table>` with a short `python3 -I` script using `html.parser`: columns = number of `<col>`s, rows = number of `<tr>`s. Place each `<td>` in the first free position of its row and mark its `rowspan x colspan` area. Report overlaps (a position claimed twice), holes (never covered: add a `td.gap` or fix a span) and cells running past the last row or column. Also check that column 1 of every non-`.top` row is a `td.ing` and that final steps span all ingredient rows. Fix and re-run until clean.
+Parse each `<table>` (one per part) with a short `python3 -I` script using `html.parser`: columns = number of `<col>`s, rows = number of `<tr>`s. Place each `<td>` in the first free position of its row and mark its `rowspan x colspan` area. Report overlaps (a position claimed twice), holes (never covered: add a `td.gap` or fix a span) and cells running past the last row or column. Also check that column 1 of every non-`.top` row is a `td.ing` and that final steps span all ingredient rows. Fix and re-run until clean.

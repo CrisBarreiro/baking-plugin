@@ -19,9 +19,18 @@ Follow the shared rules in `../_shared/recipe-rules.md` (or `recipe-rules.md` ne
    - *Level of difficulty*: easy, moderate or advanced (your judgement from the method; say so in the reply).
    - *Special requirements*: equipment or techniques beyond a normal kitchen (sous vide, ricer, stand mixer).
 3. **Intro** (`div.intro`, one `<p>` of two or three short sentences): the one or two things that make the dish work. No background or storytelling; tips that belong to a step go in that step.
-4. **Ingredient table** (see below).
-5. **Variation** (`h2` + `div.note`): related dishes as one-line swaps. Each variation is a `div.var` with its name in `p.vn` (bold) and the swap underneath, so several variations stay visually separate. Only when the source gives one.
-6. **To make ahead** (`h2` + `div.note`): where to pause, how to store, and which step number to resume from. Only when the source gives it or the method has an obvious pause point.
+4. **Top note** (`div.aside`), only when the shared rules put one at the top (another kind of yeast, for example): `<p><b>Alternative name</b> …</p>`.
+5. **Ingredient table** (see below), or one per part.
+6. **Variation** (`h2` + `div.note`): related dishes as one-line swaps. Each variation is a `div.var` with its name in `p.vn` (bold) and the swap underneath, so several variations stay visually separate. Only when the source gives one.
+7. **To make ahead** (`h2` + `div.note`): where to pause, how to store, and which step number to resume from. Only when the source gives it or the method has an obvious pause point.
+
+## Parts
+
+When the shared rules split the recipe into parts, each part is an `<h2 class="part">` (`1 · Dough`) followed by its own `<table class="part">` with the same `<colgroup>` and `<thead>`, so the columns line up from one table to the next. Step numbers keep counting across parts, so the make-ahead notes can name a step. The `p.base` note goes once, under the last table.
+
+- A part's steps sit beside its own ingredients, as in any group.
+- **A part with no ingredients of its own** (shaping and baking) has one row: `<td class="ing carry" colspan="4">The filled dough, and the butter kept back</td>`, naming what it works on, then the procedure cell.
+- A part that adds ingredients doesn't get a carry row; its first step names what it starts from ("Turn the dough onto a floured surface").
 
 ## Ingredient table
 
@@ -44,7 +53,7 @@ Columns: **Ingredient** (name, prep note in `<span class="prep">` underneath, su
 ## Output
 
 - Copy the skeleton's CSS as is. It already handles light/dark, phones (below 640px each group stacks its ingredients with its steps underneath) and printing: the page prints in light colours on landscape A4 with margins on every sheet, running onto more sheets only when the recipe needs them, with the sections after the table side by side. Wrap those sections in `div.notes`, one `<section>` each, as in the skeleton.
-- Before delivering, also check that step numbers are consecutive, each `rowspan` equals its group's row count, and scaling percentages are recomputed from the weights.
+- Before delivering, also check that step numbers are consecutive (across parts too), each `rowspan` equals its group's row count, and scaling percentages are recomputed from the weights.
 
 ## HTML skeleton (copy it, do not redesign)
 
@@ -78,6 +87,13 @@ td.s{color:var(--muted)}
 .prep{display:block;font-size:13px;color:var(--muted)}
 td.proc{width:46%}
 td.setup{padding:0}
+/* parts: one titled table each, columns lined up */
+h2.part{font-size:16px;margin:30px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--rule)}
+table.part{table-layout:fixed}
+col.c-ing{width:24%}col.c-w{width:9%}col.c-v{width:13%}col.c-s{width:8%}col.c-proc{width:46%}
+td.carry{font-style:italic;color:var(--muted)}
+.aside{margin:0 0 20px;padding-left:12px;border-left:2px solid var(--accent);font-size:14px;max-width:72ch}
+.aside p{margin:0}.aside b{font-weight:600}
 td.proc ol{margin:0;padding:0;list-style:none}
 td.proc li{display:flex;gap:8px}td.proc li+li{margin-top:4px}
 .n{flex:none;width:1.4em;height:1.4em;margin-top:.05em;border:1px solid currentColor;border-radius:50%;font-size:11px;line-height:1.4em;text-align:center}
@@ -92,6 +108,8 @@ td.proc li{display:flex;gap:8px}td.proc li+li{margin-top:4px}
   td.proc{grid-column:1/-1;order:1;padding:6px 0 10px}
   td.setup{display:block;grid-column:1/-1;padding-top:10px;padding-bottom:0;color:var(--muted)}
   td.setup::before{content:"–"}
+  colgroup{display:none}table.part{table-layout:auto}
+  td.carry{grid-column:1/-1}
 }
 /* print: one landscape A4 sheet, always light */
 @page{size:A4 landscape;margin:0}
@@ -106,6 +124,10 @@ td.proc li{display:flex;gap:8px}td.proc li+li{margin-top:4px}
   main{max-width:none}
   h1{font-size:20px;margin:0 0 6px}
   h2{font-size:10.5px;margin:10px 0 2px}
+  h2.part{font-size:12px;margin:10px 0 4px;padding-bottom:2px}
+  col.c-ing{width:20%}col.c-proc{width:58%}col.c-w,col.c-v,col.c-s{width:auto}
+  .aside{margin:0 0 8px;font-size:10px;max-width:none}
+  table.part,h2.part{break-after:avoid-page}
   .src{margin:-4px 0 6px;font-size:10px}
   .meta{grid-template-columns:max-content 1fr max-content 1fr;gap:1px 14px;margin:0 0 8px}
   .meta dt{font-size:9px}
@@ -134,6 +156,18 @@ td.proc li{display:flex;gap:8px}td.proc li+li{margin-top:4px}
   <dt>Special requirements</dt><dd>ricer</dd>
 </dl>
 <div class="intro"><p>What makes the dish work. The key technique, in a sentence.</p></div>
+<!-- only when the shared rules put a note at the top -->
+<div class="aside"><p><b>Alternative name</b> What changes, and at which step.</p></div>
+<!-- a recipe with one component: one plain <table> as below. With parts, repeat for each part:
+<h2 class="part">1 · Dough</h2>
+<table class="part">
+<colgroup><col class="c-ing"><col class="c-w"><col class="c-v"><col class="c-s"><col class="c-proc"></colgroup>
+<thead>…</thead> groups…
+</table>
+and a part with no ingredients of its own:
+<tbody><tr><td class="ing carry" colspan="4">The filled dough</td>
+<td class="proc"><ol><li><span class="n">8</span><span>Cut into strips.</span></li></ol></td></tr></tbody>
+-->
 <table>
 <thead><tr><th>Ingredient</th><th>Weight</th><th>Volume</th><th>Scaling</th><th>Procedure</th></tr></thead>
 <!-- steps before any ingredient (preheat, line the tin): their own group, only when there are any -->
