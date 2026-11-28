@@ -18,6 +18,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync, copyFileSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const TEMPLATE = dirname(fileURLToPath(import.meta.url));
 const ROOT = process.cwd();
@@ -81,7 +82,12 @@ const recipes = readdirSync(SRC)
     }
     if (!Object.keys(versions).length) throw new Error(`recipes/${id} has no ${LANGS.map((l) => l + ".html").join(" or ")}`);
     const photo = existsSync(join(dir, "photo.jpg")) ? "photo.jpg" : null;
-    return { id, tags: meta.tags || [], notes: meta.notes || {}, versions, photo };
+    // The photo's address carries a hash of the file, so a replaced photo is a new address
+    // that no browser or service worker cache can still hold the old copy for.
+    const photoSrc = photo
+      ? `/media/${id}/${photo}?v=${createHash("sha256").update(readFileSync(join(dir, photo))).digest("hex").slice(0, 10)}`
+      : null;
+    return { id, tags: meta.tags || [], notes: meta.notes || {}, versions, photo, photoSrc };
   });
 
 // ---------- shared pieces ----------
@@ -212,7 +218,7 @@ for (const r of recipes) {
         const eyebrow = r.tags.length
           ? `<p class="eyebrow" data-pagefind-ignore>${r.tags.map((x) => esc(t.tags[x] || x)).join(" · ")}</p>`
           : "";
-        const photo = r.photo ? `<img class="photo" src="/media/${r.id}/${r.photo}" alt="" data-pagefind-meta="image[src]">` : "";
+        const photo = r.photo ? `<img class="photo" src="${r.photoSrc}" alt="" data-pagefind-meta="image[src]">` : "";
         // The title, source and facts strip go up into the band, beside the photo; the rest stays in <main>.
         const take = (re) => {
           const m = main.match(re);
@@ -291,7 +297,7 @@ for (const lang of LANGS) {
 
   const line = ({ r, l, v, note }) => `<li class="card" data-tags="${r.tags.join(" ")}">
 <a href="/${l}/${r.id}/"${l !== lang ? ` hreflang="${l}" lang="${l}"` : ""}>
-${r.photo ? `<img class="snap" src="/media/${r.id}/${r.photo}" alt="" loading="lazy">` : `<span class="snap" aria-hidden="true">${esc(v.title.charAt(0))}</span>`}
+${r.photo ? `<img class="snap" src="${r.photoSrc}" alt="" loading="lazy">` : `<span class="snap" aria-hidden="true">${esc(v.title.charAt(0))}</span>`}
 <span class="title">${esc(v.title)}</span><span class="leader" aria-hidden="true"></span>
 <span class="marks">${r.tags.filter((x) => marks[x]).map((x) => `<abbr class="mark" title="${esc(t.tags[x] || x)}">${esc(marks[x])}</abbr>`).join("")}</span>
 ${note ? `<span class="note">${esc(note)}</span>` : ""}
