@@ -1,9 +1,10 @@
 # Paper
 
-The look of the recipe site, kept apart from the site so another project can use it. It's
-[Pillbox](https://github.com/CrisBarreiro/Pillbox)'s "Calm & crafted" style moved to the web, in a small caramel
-palette for baking: oat paper with cream on it, a toffee brown accent, a toasted brown dark mode, Fraunces for
-titles and Roboto for text.
+The look of the recipe site, kept apart from the site so another project can use it: a bakery's menu board, in a
+small caramel palette for baking. Each page opens on a solid ink band with tall condensed sign lettering (Big
+Shoulders Display); the index is a menu grouped by course, with each recipe's photo as a small tilted snapshot;
+text is in Work Sans; corners are square. Oat paper with cream on it, a toffee brown accent, a toasted brown
+dark mode.
 
 | File | What it is |
 | --- | --- |
@@ -19,7 +20,7 @@ Copy both files (they have no build step and no dependencies), load the fonts, a
 `paper`:
 
 ```html
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Work+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="components.css">
 <body class="paper">
@@ -39,17 +40,21 @@ tones and one caramel accent. A new need takes one of these rather than a new to
 | `--card` | `#FFFAF2` | `#3A3129` | Cream: everything that sits on the page (search box, boxes, notes, photo placeholders) |
 | `--ink` | `#2A2118` | `#F1E8DC` | Text |
 | `--muted` | `#66584A` | `#CDBFAE` | Secondary text, labels |
-| `--outline` | `#8F8070` | `#9C8E7D` | Borders of controls (chips, search box) |
+| `--outline` | `#8F8070` | `#9C8E7D` | Dotted leaders on the menu |
 | `--rule` | `#E3D7C5` | `#4D4236` | Hairlines and the edges of boxes |
 | `--accent` | `#9A5B22` | `#E9B27A` | Caramel: links, current tab, step numbers, eyebrows, a chip that's on |
 | `--on-accent` | `#FFFFFF` | `#4A2805` | Text on a filled accent |
 
-Type: `--font-display` (Fraunces, for titles and the facts strip), `--font-body` (Roboto), sizes `--text-xs`
-12px to `--text-l` 16px and `--title-s`, `--title-m`, `--title-l`. Space: `--space-1` to `--space-6`
-(4, 8, 12, 16, 24, 32px). Shape: `--radius-s` 8px, `--radius-m` 16px, `--radius-pill`. Width:
-`--measure` 65ch, `--page-width` 960px. Labels are in sentence case, never uppercase.
+The band uses the same colours turned round: `--band` is `--ink` and `--on-band` is `--paper`, so it is dark
+in light mode and light in dark mode. Its accent and muted text (`--band-accent`, `--band-muted`) are the other
+theme's `--accent` and `--muted`, which keep their contrast on it. Print drops the band's fill.
 
-The layout, type and shapes come from Pillbox (`ui/theme/Theme.kt`); the colours are its own for baking.
+Type: `--font-display` (Big Shoulders Display, uppercase, for titles, headings, filters and step numbers),
+`--font-body` (Work Sans), sizes `--text-xs` 12px to `--text-l` 16px and `--title-s`, `--title-m`, `--title-l`.
+Space: `--space-1` to `--space-6` (4, 8, 12, 16, 24, 32px). Shape: `--radius-s`, `--radius-m` and `--radius-pill`
+are all 0: corners are square. Width: `--measure` 65ch, `--page-width` 960px. Small labels are uppercase with
+wide letter-spacing; headings use double rules (`4px double`).
+
 Every accent passes 4.5:1 contrast on the page in both themes.
 
 ## Icon
@@ -65,9 +70,21 @@ favicon), and `apple-touch-icon.png` (180px, square corners, since phones round 
 
 ## Components
 
+### Band
+
+The solid ink header every page opens with, full width, on a caramel stripe. It holds the bar and the page's
+title: on the index a sign (`h1.sign`), on a recipe its head (below).
+
+```html
+<div class="band"><div class="band-in">
+  <header class="bar">…</header>
+  <h1 class="sign">Recipes</h1>
+</div></div>
+```
+
 ### Bar
 
-A back link and tab groups on a hairline. The current tab is underlined in the accent.
+A back link and tab groups, at the top of the band. The current tab is a tile filled in the page colour.
 
 ```html
 <header class="bar">
@@ -80,51 +97,67 @@ A back link and tab groups on a hairline. The current tab is underlined in the a
 `span.bar-spacer` stands in for the back link on a page with none. A tab that can't be picked is
 `<span class="off" title="why">`. Set `--bar-width` on a parent for a wider page.
 
-### Eyebrow, photo
+### Eyebrow, photo, marks
 
-`<p class="eyebrow">Breakfast · Gluten-free</p>` is a short caramel line above a title.
-`<img class="photo">` is a 4:3 photo with rounded corners.
+`<p class="eyebrow">Breakfast · Gluten-free</p>` is a short uppercase caramel line above a title.
+`<img class="photo">` is a 4:3 photo with square corners. `<abbr class="mark" title="Gluten-free">GF</abbr>`
+is a diet mark, boxed in caramel.
 
 ### Chips
 
-Filters you switch on and off; the one that's on is filled in caramel and ticked.
+Filters you switch on and off: square, in sign lettering, filled in caramel when on.
 
 ```html
 <div class="chips" role="group"><button type="button" aria-pressed="true">All</button><button type="button" aria-pressed="false">Baking</button></div>
 ```
 
-### Cards
+### Menu
 
-A grid of links with a photo, set on the page rather than in boxes.
+Recipes listed like a bakery board, in columns of courses. Each line is a snapshot of the recipe's photo
+(tilted, with a white border; the initial on cream when there's no photo), the name, a dotted leader to its diet
+marks, and the intro underneath. `p.legend` explains the marks.
 
 ```html
-<ul class="cards"><li><a href="…">
-  <img src="…" alt="">            <!-- or <span class="nophoto">B</span> -->
-  <span class="title">Brown butter blondies</span>
-  <span class="note">Only in Spanish</span>    <!-- optional -->
-  <span class="intro">…</span>
-  <span class="tags"><span>Baking</span><span>Gluten-free</span></span>
-</a></li></ul>
+<div class="menu"><section class="course">
+  <h2>Baking<span class="n">9</span></h2>
+  <ul><li><a href="…">
+    <img class="snap" src="…" alt="">          <!-- or <span class="snap" aria-hidden="true">B</span> -->
+    <span class="title">Brown butter blondies</span><span class="leader" aria-hidden="true"></span>
+    <span class="marks"><abbr class="mark" title="Gluten-free">GF</abbr></span>
+    <span class="note">Only in Spanish</span>  <!-- optional -->
+    <span class="intro">…</span>
+  </a></li></ul>
+</section></div>
 ```
 
 ### Recipe
 
 The page the `cookbook-recipe` skill writes (from
-[baking-plugin](https://github.com/CrisBarreiro/baking-plugin)), styled by its own class names, so
-the skill's `<main>` only needs `class="recipe"` (and `has-photo` when it has a photo) and its own
-`<style>` taken out. It lays out:
+[baking-plugin](https://github.com/CrisBarreiro/baking-plugin)), styled by its own class names. Its head goes in
+the band and the rest stays in its `<main>`, given `class="recipe"` with its own `<style>` taken out:
 
-- `img.photo` and `p.eyebrow`, added first inside `<main>`; with a photo, the photo sits beside the title
-  and intro on wide screens and above them on a phone.
-- `h1`, `p.src` and `div.intro`, then `dl.meta` as a strip of facts split by hairlines, each label over its
-  value in Fraunces (stacked on a phone).
+```html
+<div class="band"><div class="band-in">
+  <header class="bar">…</header>
+  <div class="recipe-head has-photo">        <!-- has-photo only with a photo -->
+    <img class="photo" src="…" alt="">
+    <div class="rh-text"><p class="eyebrow">…</p><h1>…</h1><p class="src">…</p></div>
+    <dl class="meta">…</dl>
+  </div>
+</div></div>
+<main class="recipe">…</main>
+```
+
+- In the head: the photo beside the eyebrow, uppercase title and source on wide screens (above them on a phone),
+  then `dl.meta` as boxed facts, each label over its value (stacked on a phone).
+- In `<main>`: `div.intro`, with `aside.my-notes` (a dashed caramel box) beside it when there is one.
 - The staircase table: `td.ing` (with `span.prep`), `td.w`, `td.v`, `td.s`, and `td.proc` holding an
-  `ol` of steps, each with an outlined caramel number `span.n` and an optional `span.tip`. One `<tbody>` per
+  `ol` of steps, each with a big caramel sign numeral `span.n` and an optional `span.tip`. One `<tbody>` per
   group. Below 640px each group stacks its ingredients, then its steps.
 - `p.base`, then `div.notes` with one `<section>` per note (`h2` and `div.note`, variations as
   `div.var > p.vn + p`), side by side when there's room.
 
-It prints on landscape A4 in light colours, with no photo or bar, running onto a second sheet only when
+It prints on landscape A4 in light colours, with no band fill, photo or bar, running onto a second sheet only when
 the recipe needs it.
 
 ![Recipe page on a phone](screenshots/recipe-phone.png)

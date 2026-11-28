@@ -1,6 +1,6 @@
 # Recipe site template
 
-A small static site for your own recipes, made from the pages the `cookbook-recipe` and `algorithmic-recipe` skills write. It has an index with search and tag filters, both layouts for each recipe, English and Spanish, and a page of gluten-free and dairy-free rules. It's built to sit behind a login on Cloudflare Pages, out of search engines and AI crawlers.
+A small static site for your own recipes, made from the pages the `cookbook-recipe` and `algorithmic-recipe` skills write. It has an index laid out like a bakery's menu board, with search and tag filters, both layouts for each recipe, English and Spanish, and a page of gluten-free and dairy-free rules. It's built to sit behind a login on Cloudflare Pages, out of search engines and AI crawlers.
 
 ![The index](design/screenshots/index.png)
 
@@ -62,7 +62,7 @@ Everything here is optional.
 
 | File in your repo | What it does |
 | --- | --- |
-| `site.config.json` | `"i18n"`: overrides for `assets/i18n.json`, merged key by key, such as a `host` per language or new tag names. `"rules": false` turns off the rules page, and `"skillsBox": false` the box linking here from the index. |
+| `site.config.json` | `"i18n"`: overrides for `assets/i18n.json`, merged key by key, such as a `host` per language or new tag names. `"rules": false` turns off the rules page, and `"skillsBox": false` the box linking here from the index. `"courses"`: the tags the index groups its menu by, in order (default `["breakfast", "baking", "basics"]`); a recipe with none goes under "More". Each language's `"marks"` in `i18n` gives the short diet labels shown on menu lines (`GF`, `DF`, `V`). |
 | `rules.json` | Replaces the rules page content (`assets/rules.json`, the same rules as the `gluten-free-recipe` and `dairy-free-recipe` skills). |
 | `site.css` | Added after the template's CSS. |
 | `brand/` | Files that replace the icons and login page logo in `assets/brand/` with the same name. |
