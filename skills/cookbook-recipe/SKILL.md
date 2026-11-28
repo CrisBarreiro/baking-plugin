@@ -30,7 +30,8 @@ When the shared rules split the recipe into parts, each part is an `<h2 class="p
 
 - A part's steps sit beside its own ingredients, as in any group.
 - **A part with no ingredients of its own** (shaping and baking) has one row: `<td class="ing carry" colspan="4">The filled dough, and the butter kept back</td>`, naming what it works on, then the procedure cell.
-- A part that adds ingredients doesn't get a carry row; its first step names what it starts from ("Turn the dough onto a floured surface").
+- **A part whose first steps use only what it carries over** (turn out, roll, fill and shape the dough before an egg wash) opens with that same carry row as its own group, holding those steps; the groups with its own ingredients follow.
+- Otherwise a part that adds ingredients doesn't get a carry row; its first step names what it starts from ("Turn the dough onto a floured surface").
 
 ## Ingredient table
 
