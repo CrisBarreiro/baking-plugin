@@ -1,6 +1,6 @@
 {
   "name": "baking-plugin",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "Site template for a private recipe site built from the baking-plugin skills' pages.",
   "type": "module",

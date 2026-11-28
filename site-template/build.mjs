@@ -93,7 +93,10 @@ const siteCss = [join(DESIGN, "tokens.css"), join(DESIGN, "components.css"), joi
   .filter(Boolean).map((f) => readFileSync(f, "utf8")).join("\n");
 // Favicon and home-screen icon: a cinnamon roll, served from /brand/ (public, so the login page has it too).
 const ICONS = `<link rel="icon" href="/brand/icon.svg" type="image/svg+xml"><link rel="icon" href="/brand/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">`;
-const FONTS = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Roboto:wght@400;500;700&display=swap">`;
+const FONTS = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Work+Sans:wght@400;500;600;700&display=swap">`;
+// Courses: the tags the index groups its menu by, in this order ("courses" in site.config.json).
+// A recipe with none of them goes under "other". The other tags show as marks (i18n "marks") or not at all.
+const COURSES = config.courses || ["breakfast", "baking", "basics"];
 // The skills' own font links; Paper brings its fonts.
 // A tiny image behind Access: an entry page loads it to tell whether the visitor is logged in.
 copyFileSync(join(ASSETS, "brand", "icon.svg"), join(OUT, "session.svg"));
@@ -168,6 +171,8 @@ function switcher(lang, hrefFor) {
 
 const bar = (lang, hrefFor, extra = "") =>
   `<header class="bar"><a class="bar-back" href="/${lang}/">${esc(i18n[lang].allRecipes)}</a>${extra}${switcher(lang, hrefFor)}</header>`;
+// The band: the solid ink header every page opens with, holding the bar and the page's title.
+const band = (inner) => `<div class="band"><div class="band-in">\n${inner}\n</div></div>`;
 
 // ---------- recipe pages ----------
 
@@ -199,6 +204,7 @@ for (const r of recipes) {
       if (split < 0) throw new Error(`${file} has no <main>`);
       let head = src.slice(0, split).replace(/<meta name="claude:[^>]*>\s*/g, "").replace(SKILL_FONTS, "");
       let main = src.slice(split);
+      let head_ = "";
       if (layout === "cookbook") {
         // Cookbook pages are styled by Paper's recipe component alone, so the skill's own CSS goes.
         head = head.replace(/<style>[\s\S]*?<\/style>\s*/g, "");
@@ -207,7 +213,21 @@ for (const r of recipes) {
           ? `<p class="eyebrow" data-pagefind-ignore>${r.tags.map((x) => esc(t.tags[x] || x)).join(" · ")}</p>`
           : "";
         const photo = r.photo ? `<img class="photo" src="/media/${r.id}/${r.photo}" alt="" data-pagefind-meta="image[src]">` : "";
-        main = main.replace(/<main[^>]*>/, `<main class="recipe${r.photo ? " has-photo" : ""}" data-pagefind-body>\n${photo}${eyebrow}`);
+        // The title, source and facts strip go up into the band, beside the photo; the rest stays in <main>.
+        const take = (re) => {
+          const m = main.match(re);
+          if (!m) return "";
+          main = main.replace(m[0], "");
+          return m[0];
+        };
+        const h1 = take(/<h1[^>]*>[\s\S]*?<\/h1>\s*/);
+        const src = take(/<p class="src"[^>]*>[\s\S]*?<\/p>\s*/);
+        const meta = take(/<dl class="meta"[^>]*>[\s\S]*?<\/dl>\s*/);
+        main = main.replace(/<main[^>]*>/, `<main class="recipe" data-pagefind-body>`);
+        head_ = `<div class="recipe-head${r.photo ? " has-photo" : ""}" data-pagefind-body>
+${photo}<div class="rh-text">${eyebrow}${h1.trim()}${src.trim()}</div>
+${meta.trim()}
+</div>`;
       }
       // Your own notes from recipe.json ("notes": {"en": [...], "es": [...]}), above the table in both
       // layouts. A language without notes falls back to the other language's.
@@ -236,7 +256,7 @@ ${langScript}
 ${serviceWorkerScript}
 </head>
 <body class="paper layout-${layout}">
-${bar(lang, (l) => (hasLayout(r, l, layout) ? `/${l}/${r.id}/${LAYOUTS[layout]}` : r.versions[l] ? `/${l}/${r.id}/` : null), layoutSwitch(r, lang, layout))}
+${band(bar(lang, (l) => (hasLayout(r, l, layout) ? `/${l}/${r.id}/${LAYOUTS[layout]}` : r.versions[l] ? `/${l}/${r.id}/` : null), layoutSwitch(r, lang, layout)) + head_)}
 ${main}
 </body>
 </html>
@@ -252,33 +272,47 @@ ${main}
 }
 
 // ---------- index page per language ----------
+// A menu board: the band with the sign, search and tag filters, then the recipes grouped by course
+// (COURSES), each line a snapshot of its photo, its name, a dotted leader and its diet marks.
 
 for (const lang of LANGS) {
   const t = i18n[lang];
-  const own = recipes.filter((r) => r.versions[lang]);
-  const others = recipes.filter((r) => !r.versions[lang]);
+  const marks = t.marks || {};
   const usedTags = [...new Set(recipes.flatMap((r) => r.tags))].sort((a, b) =>
     (t.tags[a] || a).localeCompare(t.tags[b] || b, lang),
   );
+  // Each recipe in this language, or in its first language with a note when it isn't in this one.
+  const entries = recipes
+    .map((r) => {
+      const l = r.versions[lang] ? lang : Object.keys(r.versions)[0];
+      return { r, l, v: r.versions[l], note: l !== lang ? t.onlyIn : "" };
+    })
+    .sort((a, b) => a.v.title.localeCompare(b.v.title, lang));
 
-  const card = (r, l, note) => {
-    const v = r.versions[l];
-    return `<li class="card" data-tags="${r.tags.join(" ")}">
+  const line = ({ r, l, v, note }) => `<li class="card" data-tags="${r.tags.join(" ")}">
 <a href="/${l}/${r.id}/"${l !== lang ? ` hreflang="${l}" lang="${l}"` : ""}>
-${r.photo ? `<img src="/media/${r.id}/${r.photo}" alt="" loading="lazy">` : `<span class="nophoto" aria-hidden="true">${esc(v.title.charAt(0))}</span>`}
-<span class="title">${esc(v.title)}</span>
+${r.photo ? `<img class="snap" src="/media/${r.id}/${r.photo}" alt="" loading="lazy">` : `<span class="snap" aria-hidden="true">${esc(v.title.charAt(0))}</span>`}
+<span class="title">${esc(v.title)}</span><span class="leader" aria-hidden="true"></span>
+<span class="marks">${r.tags.filter((x) => marks[x]).map((x) => `<abbr class="mark" title="${esc(t.tags[x] || x)}">${esc(marks[x])}</abbr>`).join("")}</span>
 ${note ? `<span class="note">${esc(note)}</span>` : ""}
 ${v.intro ? `<span class="intro">${esc(v.intro)}</span>` : ""}
-<span class="tags">${r.tags.map((x) => `<span>${esc(t.tags[x] || x)}</span>`).join("")}</span>
 </a></li>`;
-  };
-  const cards = [
-    ...own.sort((a, b) => a.versions[lang].title.localeCompare(b.versions[lang].title, lang)).map((r) => card(r, lang)),
-    ...others.map((r) => {
-      const l = Object.keys(r.versions)[0];
-      return card(r, l, t.onlyIn);
-    }),
-  ].join("\n");
+  const groups = [
+    ...COURSES.map((c) => [t.tags[c] || c, entries.filter((e) => e.r.tags.includes(c))]),
+    [t.other, entries.filter((e) => !e.r.tags.some((x) => COURSES.includes(x)))],
+  ].filter(([, es]) => es.length);
+  const menu = groups
+    .map(([name, es]) => `<section class="course">
+<h2>${esc(name)}<span class="n">${es.length}</span></h2>
+<ul>
+${es.map(line).join("\n")}
+</ul>
+</section>`)
+    .join("\n");
+  const usedMarks = Object.keys(marks).filter((x) => usedTags.includes(x));
+  const legend = usedMarks.length
+    ? `<p class="legend">${usedMarks.map((x) => `<span><abbr class="mark" title="${esc(t.tags[x] || x)}">${esc(marks[x])}</abbr> ${esc(t.tags[x] || x)}</span>`).join("")}</p>`
+    : "";
 
   const page = `<!doctype html>
 <html lang="${lang}">
@@ -296,19 +330,21 @@ ${langScript}
 ${serviceWorkerScript}
 </head>
 <body class="paper index">
-<header class="bar"><span class="bar-spacer"></span>${switcher(lang, (l) => `/${l}/`)}</header>
+${band(`<header class="bar"><span class="bar-spacer"></span>${switcher(lang, (l) => `/${l}/`)}</header>
+<h1 class="sign">${esc(t.siteTitle)}</h1>
+<div class="sign-sub"><p class="count">${esc(t.count.replace("{n}", recipes.length))}</p>${RULES[lang] ? `<a href="/${lang}/rules/">${esc(RULES[lang].link)} →</a>` : ""}</div>`)}
 <main>
-<h1>${esc(t.siteTitle)}</h1>
-${RULES[lang] ? `<p class="rules-link"><a href="/${lang}/rules/">${esc(RULES[lang].link)} →</a></p>` : ""}
+<div class="tools">
 <div id="search"></div>
 <div class="chips filters" role="group">
 <button type="button" aria-pressed="true" data-tag="">${esc(t.all)}</button>
 ${usedTags.map((x) => `<button type="button" aria-pressed="false" data-tag="${x}">${esc(t.tags[x] || x)}</button>`).join("\n")}
 </div>
-<p class="count">${esc(t.count.replace("{n}", recipes.length))}</p>
-<ul class="cards">
-${cards}
-</ul>
+</div>
+<div class="menu">
+${menu}
+</div>
+${legend}
 ${config.skillsBox === false ? "" : `<aside class="skills-note"><h2>${esc(t.skillsTitle)}</h2><p>${esc(t.skillsText)}</p><p><a href="https://github.com/CrisBarreiro/baking-plugin">${esc(t.skillsLink)} →</a></p></aside>`}
 </main>
 <script src="/pagefind/pagefind-ui.js"></script>
@@ -321,6 +357,7 @@ buttons.forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".card").forEach((c) => {
     c.hidden = !!b.dataset.tag && !c.dataset.tags.split(" ").includes(b.dataset.tag);
   });
+  document.querySelectorAll(".course").forEach((s) => { s.hidden = !s.querySelector(".card:not([hidden])"); });
 }));
 </script>
 </body>
@@ -338,7 +375,6 @@ for (const lang of LANGS) {
   if (!r) continue;
   const li = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
   const body = `<main class="rules">
-<h1>${esc(r.title)}</h1>
 <p class="lede">${esc(r.intro)}</p>
 <nav class="toc" aria-label="${esc(r.contents)}">${r.types.map(([id, name]) => `<a href="#${id}">${esc(name)}</a>`).join("")}</nav>
 <div class="rules-top">
@@ -365,8 +401,8 @@ ${FONTS}
 ${langScript}
 ${serviceWorkerScript}
 </head>
-<body class="paper index">
-${bar(lang, (l) => (RULES[l] ? `/${l}/rules/` : null))}
+<body class="paper index rules-page">
+${band(bar(lang, (l) => (RULES[l] ? `/${l}/rules/` : null)) + `<h1 class="sign">${esc(r.title)}</h1>`)}
 ${body}
 </body>
 </html>

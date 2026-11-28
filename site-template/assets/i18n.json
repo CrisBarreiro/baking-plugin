@@ -16,6 +16,12 @@
       "vegan": "Vegan",
       "basics": "Basics"
     },
+    "marks": {
+      "gluten-free": "GF",
+      "dairy-free": "DF",
+      "vegan": "V"
+    },
+    "other": "More",
     "layout": "Layout",
     "cookbook": "Cookbook",
     "algorithmic": "Algorithmic",
@@ -41,6 +47,12 @@
       "vegan": "Vegana",
       "basics": "Básicos"
     },
+    "marks": {
+      "gluten-free": "SG",
+      "dairy-free": "SL",
+      "vegan": "VG"
+    },
+    "other": "Más",
     "layout": "Formato",
     "cookbook": "Recetario",
     "algorithmic": "Algorítmica",

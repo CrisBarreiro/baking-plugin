@@ -1,7 +1,8 @@
 /* Paper: design tokens.
-   Pillbox's "Calm & crafted" layout in a small caramel palette for baking: oat paper, one cream for
-   everything that sits on it, two text tones, two line tones and one toffee brown accent, with a toasted
-   brown dark mode. Fraunces for titles and Roboto for text.
+   A bakery's menu board in a small caramel palette for baking: oat paper, one cream for everything that
+   sits on it, two text tones, two line tones and one toffee brown accent, with a toasted brown dark mode.
+   A solid ink band holds each page's header; tall condensed sign lettering (Big Shoulders Display) for
+   titles and Work Sans for text; square corners.
    Keep it small: a new need takes one of these colours rather than a new one.
    Self-contained: copy this file (and components.css if you want the components) into any project.
    Every colour is defined on bare :root first; the two dark blocks only redefine them; print is always light. */
@@ -18,16 +19,20 @@
   /* the accent: caramel, for text, lines and the one filled control (a chip that's on) */
   --accent:#9A5B22;
   --on-accent:#FFFFFF;
+  /* the header band: ink, with the page colour on it. Its accent and muted text are the other theme's,
+     so they keep their contrast on the band (no new colours) */
+  --band:var(--ink); --on-band:var(--paper);
+  --band-accent:#E9B27A; --band-muted:#CDBFAE;
 
   /* type */
-  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
-  --font-body:"Roboto",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --font-display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",sans-serif;
+  --font-body:"Work Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
   --text-xs:12px; --text-s:13px; --text-m:15px; --text-l:16px;
-  --title-s:1.1rem; --title-m:1.5rem; --title-l:clamp(2.2rem,8vw,3.6rem);
+  --title-s:1.35rem; --title-m:1.9rem; --title-l:clamp(2.8rem,8vw,6rem);
 
   /* space and shape */
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:24px; --space-6:32px;
-  --radius-s:8px; --radius-m:16px; --radius-pill:999px;
+  --radius-s:0; --radius-m:0; --radius-pill:0;  /* square corners, like a sign */
   --measure:65ch;          /* longest line of running text */
   --page-width:960px;
 }
@@ -35,14 +40,17 @@
   --paper:#2B241D; --card:#3A3129;
   --ink:#F1E8DC; --muted:#CDBFAE; --outline:#9C8E7D; --rule:#4D4236;
   --accent:#E9B27A; --on-accent:#4A2805;
+  --band-accent:#9A5B22; --band-muted:#66584A;
   color-scheme:dark}}
 :root[data-theme="dark"]{
   --paper:#2B241D; --card:#3A3129;
   --ink:#F1E8DC; --muted:#CDBFAE; --outline:#9C8E7D; --rule:#4D4236;
   --accent:#E9B27A; --on-accent:#4A2805;
+  --band-accent:#9A5B22; --band-muted:#66584A;
   color-scheme:dark}
 @media print{:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{
   --paper:#FFFFFF; --card:#FFFFFF;
   --ink:#2A2118; --muted:#66584A; --outline:#8F8070; --rule:#D9CCB9;
   --accent:#9A5B22; --on-accent:#FFFFFF;
+  --band:transparent; --on-band:#2A2118; --band-accent:#9A5B22; --band-muted:#66584A;
   color-scheme:light}}
